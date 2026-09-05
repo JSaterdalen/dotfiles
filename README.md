@@ -16,7 +16,8 @@ mise bootstrap
 
 `mise bootstrap` symlinks the dotfiles (`[dotfiles]`), writes the iTerm macOS
 defaults (`[bootstrap.macos.defaults]`), installs the tool versions (`[tools]`),
-and runs the `bootstrap` task, which `brew bundle`s the Brewfile.
+and runs the `bootstrap` task, which first runs `macos-defaults` (root-owned
+`sudo defaults`, prompts once) and then `brew bundle`s the Brewfile.
 
 One Brewfile covers every machine. Regenerate it from what's actually installed
 with:

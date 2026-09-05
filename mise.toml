@@ -37,8 +37,32 @@ idiomatic_version_file_enable_tools = ["python"]
 [bootstrap.macos.defaults]
 "com.googlecode.iterm2" = { PrefsCustomFolder = "~/.dotfiles/iTerm/settings", LoadPrefsFromCustomFolder = true, NoSyncNeverRemindPrefsChangesLostForFile_selection = "0" }
 
+# --- scripted macOS defaults that don't fit [bootstrap.macos.defaults] ------
+# That block runs a plain `defaults write <domain>` as the user. Anything that
+# needs sudo, a system-domain plist, a dir created first, or a computed value
+# lives here instead. The sudo line prompts once.
+[tasks."macos-defaults"]
+description = "Write scripted macOS defaults"
+shell = "zsh -c"
+run = """
+# Disable the lightweight Writing Tools UI (keep the full panel).
+sudo mkdir -p /Library/Preferences/FeatureFlags/Domain
+sudo defaults write /Library/Preferences/FeatureFlags/Domain/WritingTools LightweightUI_macOS -dict Enabled -bool false
+
+# Restrict the Apple menu to these items (FourCC codes -> the int array the
+# NSAppleMenuAllowedItems default expects). 0 is a separator.
+codes=(soft apwn exit loca lock logo rlgo rcnt rrst rest rsdn shut slep spro syss)
+args=(-int 0)
+for code in $codes; do
+  hex=$(printf %s "$code" | xxd -p -u)
+  args+=(-int "$((16#$hex))")
+done
+defaults write -g NSAppleMenuAllowedItems -array "${args[@]}"
+"""
+
 # --- packages: Homebrew still owns packages (it owns the installed casks);
 #     mise bootstrap runs `brew bundle` for us as the final step. ------------
 [tasks.bootstrap]
 description = "Install Homebrew packages from the Brewfile"
+depends = ["macos-defaults"]
 run = "brew bundle --file $HOME/.dotfiles/Brewfile"
