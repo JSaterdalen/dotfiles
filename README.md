@@ -21,13 +21,25 @@ Or, with mise already installed: clone to `~/.dotfiles`, `mise trust`, `mise boo
 | Step | macOS | Linux |
 | ---- | ----- | ----- |
 | `[bootstrap.packages]` | – | `zsh`, `git`, `curl` from the system package manager |
-| `[dotfiles]` | all symlinks | all except Karabiner and Ghostty |
+| `[dotfiles]` | all symlinks | all except Karabiner, Ghostty, and the wakeup script |
 | `[bootstrap.settings.macos.defaults]` | iTerm prefs folder | skipped |
 | `[bootstrap.user]` | login shell → zsh | login shell → zsh |
 | `[tools]` | `java`, `node` | `helix`, `lazygit`, `eza`, `fzf`, `ripgrep`, `fd`, `jq`, `gh` |
 | `bootstrap` task | `macos-defaults` (sudo, prompts once), then `brew bundle` | no-op |
 
 zsh plugins clone themselves on first shell start.
+
+### After the first bootstrap
+
+A few things bootstrap can't do for you:
+
+- **Start a new login session** so zsh becomes the shell; plugins clone on that first start.
+- **`gh auth login`** – git uses `gh` as its GitHub credential helper.
+- **`~/.gitconfig.local`** – optional per-machine git settings (see below).
+- macOS only:
+  - `brew services start sleepwatcher` – runs `~/.wakeup` on wake.
+  - Raycast → Settings → Extensions → Script Commands → Add Directories → `~/.dotfiles/raycast-scripts`.
+  - 1Password → Settings → Developer → turn on the SSH agent. `~/.ssh/config` is not tracked here.
 
 ### Homebrew
 
@@ -46,6 +58,44 @@ After installing something new, add it to whichever file fits.
 Untracked, picked up if present: `~/.gitconfig.local`, and
 `~/projects/{work,personal}/.gitconfig.local` for per-directory git identity.
 
+## Day to day
+
+Everything is symlinked into `~/.dotfiles`, so editing a tracked file takes
+effect immediately – commit and push when you're happy with it.
+
+**Update a machine** to the latest version of this repo:
+
+```sh
+cd ~/.dotfiles && git pull && mise bootstrap
+```
+
+Config edits apply as soon as they're pulled; `mise bootstrap` picks up anything
+new (links, tools, packages). `mise bootstrap status` shows what's applied and
+`mise bootstrap --dry-run` previews changes.
+
+**Add a dotfile**: put it in the repo, add a line to `[dotfiles]` in `mise.toml`,
+then run `mise dotfiles apply`. Append `variants = [{ os = "macos" }]` to keep
+it off Linux:
+
+```toml
+"~/.config/foo" = { source = "~/.dotfiles/foo", mode = "symlink" }
+"~/.config/bar" = { source = "~/.dotfiles/bar", mode = "symlink", variants = [{ os = "macos" }] }
+```
+
+**Add a tool or package**:
+
+| Where it should exist | How |
+| --------------------- | --- |
+| Macs | add a line to `Brewfile` (or `Brewfile.personal`), then `brew bundle --file ~/.dotfiles/Brewfile` |
+| Linux, as a CLI tool | `[tools]` in `mise.toml`: `name = { version = "latest", os = ["linux"] }`, then `mise install` |
+| Linux, from the distro | `[bootstrap.packages]` in `mise.toml`: `name = { os = "linux" }`, then `mise bootstrap` |
+| Everywhere | `[tools]` without the `os` key |
+
+**Machine-specific shell bits** shouldn't go in the repo. The docker/Caddy
+aliases, for example, only define themselves on hosts that have
+`~/docker/compose.yml`; follow that pattern (guard on a file or command
+existing) rather than adding per-host files.
+
 ## Layout
 
 | Path                | What                                             |
@@ -56,9 +106,6 @@ Untracked, picked up if present: `~/.gitconfig.local`, and
 | `git/` `helix/` `karabiner/` `ghostty/` `iTerm/` | app configs        |
 | `macos/wakeup`      | run by sleepwatcher on wake (restarts the Dock)  |
 | `raycast-scripts/`  | Raycast script command (clipboard → keystrokes)  |
-
-Everyday changes are made directly in `~/.dotfiles` (the symlinks point here);
-re-run `mise bootstrap dotfiles apply` if you add a new dotfile entry.
 
 ## zsh startup
 
