@@ -45,6 +45,9 @@ idiomatic_version_file_enable_tools = ["python"]
 # Desktop apps: Macs only. A machine matching no variant skips the entry.
 "~/.config/karabiner"        = { source = "~/.dotfiles/karabiner", mode = "symlink", variants = [{ os = "macos" }] }
 "~/.config/ghostty"          = { source = "~/.dotfiles/ghostty", mode = "symlink", variants = [{ os = "macos" }] }
+# Run by sleepwatcher (Brewfile) on wake: restarts the Dock so the Mission
+# Control desktop-switch hotkeys keep working.
+"~/.wakeup"                  = { source = "~/.dotfiles/macos/wakeup", mode = "symlink", variants = [{ os = "macos" }] }
 
 # --- Linux: system packages + login shell -----------------------------------
 # Unprefixed names let mise pick the host's package manager (apt, dnf, pacman).

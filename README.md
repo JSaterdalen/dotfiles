@@ -54,6 +54,7 @@ Untracked, picked up if present: `~/.gitconfig.local`, and
 | `Brewfile` `Brewfile.personal` | Homebrew: core set, and personal-machine extras |
 | `zsh/`              | `zshenv` / `zprofile` / `zshrc` / `path.zsh`, aliases, functions, plugins, p10k |
 | `git/` `helix/` `karabiner/` `ghostty/` `iTerm/` | app configs        |
+| `macos/wakeup`      | run by sleepwatcher on wake (restarts the Dock)  |
 | `raycast-scripts/`  | Raycast script command (clipboard → keystrokes)  |
 
 Everyday changes are made directly in `~/.dotfiles` (the symlinks point here);

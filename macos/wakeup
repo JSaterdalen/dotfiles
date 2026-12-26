@@ -1,0 +1,4 @@
+#!/bin/sh
+# Restart Dock after wake to restore Mission Control desktop-switch hotkeys (opt+1-5)
+sleep 2
+/usr/bin/killall Dock
