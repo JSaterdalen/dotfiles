@@ -37,8 +37,6 @@ fi
 # Listed low-priority first: each prepend beats the one above it.
 path=("/usr/local/bin" $path)
 path=("$HOME/.local/bin" $path)
-path=("$DOTFILES/sd" $path)
-path=("$DOTFILES/scripts" $path)
 
 # mise shims, so non-interactive shells resolve managed tools; interactive
 # shells additionally get hook-based activation in .zshrc.
@@ -48,8 +46,5 @@ export BUN_INSTALL="$HOME/.bun"
 path=("$BUN_INSTALL/bin" $path)
 
 path+=("$HOME/go/bin")
-path+=("$HOME/.docker/bin")
-
-[[ $OSTYPE == linux* ]] && path+=("/opt/nvim-linux64/bin")
 
 return 0

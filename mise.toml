@@ -5,11 +5,9 @@
 [tools]
 java = "zulu-21"
 node = "latest"
-poetry = "latest"
 
 [settings]
 idiomatic_version_file_enable_tools = ["python"]
-# python.uv_venv_auto = true
 
 # --- dotfiles: symlinks (replaces GNU stow) --------------------------------
 # Source paths are plain names; only the target needs the leading dot, so the
@@ -34,17 +32,19 @@ idiomatic_version_file_enable_tools = ["python"]
 "~/.config/mise/config.toml" = { source = "~/.dotfiles/mise.toml", mode = "symlink" }
 
 # --- macOS defaults (replaces the old install script's `defaults write`) ----
-[bootstrap.macos.defaults]
+[bootstrap.settings.macos.defaults]
 "com.googlecode.iterm2" = { PrefsCustomFolder = "~/.dotfiles/iTerm/settings", LoadPrefsFromCustomFolder = true, NoSyncNeverRemindPrefsChangesLostForFile_selection = "0" }
 
-# --- scripted macOS defaults that don't fit [bootstrap.macos.defaults] ------
+# --- scripted macOS defaults that don't fit [bootstrap.settings.macos.defaults] ------
 # That block runs a plain `defaults write <domain>` as the user. Anything that
 # needs sudo, a system-domain plist, a dir created first, or a computed value
-# lives here instead. The sudo line prompts once.
+# lives here instead. The sudo line prompts once. No-op off macOS.
 [tasks."macos-defaults"]
 description = "Write scripted macOS defaults"
 shell = "zsh -c"
 run = """
+[[ $OSTYPE == darwin* ]] || exit 0
+
 # Disable the lightweight Writing Tools UI (keep the full panel).
 sudo mkdir -p /Library/Preferences/FeatureFlags/Domain
 sudo defaults write /Library/Preferences/FeatureFlags/Domain/WritingTools LightweightUI_macOS -dict Enabled -bool false
@@ -63,6 +63,6 @@ defaults write -g NSAppleMenuAllowedItems -array "${args[@]}"
 # --- packages: Homebrew still owns packages (it owns the installed casks);
 #     mise bootstrap runs `brew bundle` for us as the final step. ------------
 [tasks.bootstrap]
-description = "Install Homebrew packages from the Brewfile"
+description = "Install Homebrew packages from the Brewfile (skipped where brew is absent)"
 depends = ["macos-defaults"]
-run = "brew bundle --file $HOME/.dotfiles/Brewfile"
+run = "command -v brew >/dev/null || exit 0; brew bundle --file $HOME/.dotfiles/Brewfile"

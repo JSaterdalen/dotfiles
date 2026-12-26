@@ -15,7 +15,7 @@ mise bootstrap
 ```
 
 `mise bootstrap` symlinks the dotfiles (`[dotfiles]`), writes the iTerm macOS
-defaults (`[bootstrap.macos.defaults]`), installs the tool versions (`[tools]`),
+defaults (`[bootstrap.settings.macos.defaults]`), installs the tool versions (`[tools]`),
 and runs the `bootstrap` task, which first runs `macos-defaults` (root-owned
 `sudo defaults`, prompts once) and then `brew bundle`s the Brewfile.
 
@@ -34,7 +34,7 @@ brew bundle dump --file ~/.dotfiles/Brewfile --no-vscode --force
 | `Brewfile`          | Homebrew taps, formulae, casks, and Mac App Store apps |
 | `zsh/`              | `zshenv` / `zprofile` / `zshrc` / `path.zsh`, aliases, functions, plugins, p10k |
 | `git/` `helix/` `karabiner/` `ghostty/` `iTerm/` | app configs        |
-| `scripts/` `sd/`    | scripts on `$PATH`                               |
+| `raycast-scripts/`  | Raycast script commands                          |
 
 Everyday changes are made directly in `~/.dotfiles` (the symlinks point here);
 re-run `mise bootstrap dotfiles apply` if you add a new dotfile entry.

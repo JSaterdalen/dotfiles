@@ -1,43 +1,37 @@
 # https://git-scm.com/docs/git-config
 
+[user]
+	name = Josh Saterdalen
+	email = josh@saterdalen.me
+
 [core]
-	excludesfile = /Users/josh/.gitignore_global
+	excludesfile = ~/.gitignore_global
 	editor = hx
-
-[fetch]
-  prune = true
-
-[include]
-  path = ~/.gitconfig.local
-
-; include for all repositories inside $HOME/git/[client]
-[includeIf "gitdir:~/projects/work/"]
-	path = ~/projects/work/.gitconfig.local
-
-[includeIf "gitdir:~/projects/personal/"]
-	path = ~/projects/personal/.gitconfig.local
 
 [init]
 	defaultBranch = main
 
-[push]
-  # Refuse to push if upstream branch name is different from local.
-	default = current
-[user]
-	name = Josh Saterdalen
-	email = josh@saterdalen.me
+[fetch]
+	prune = true
+
 [pull]
 	rebase = true
-[filter "lfs"]
-	clean = git-lfs clean -- %f
-	smudge = git-lfs smudge -- %f
-	process = git-lfs filter-process
-	required = true
-[difftool "sourcetree"]
-	cmd = opendiff \"$LOCAL\" \"$REMOTE\"
-	path = 
-[mergetool "sourcetree"]
-	cmd = /Applications/Sourcetree.app/Contents/Resources/opendiff-w.sh \"$LOCAL\" \"$REMOTE\" -ancestor \"$BASE\" -merge \"$MERGED\"
-	trustExitCode = true
-[commit]
-	template = /Users/josh/.stCommitMsg
+
+[push]
+	default = current
+
+# gh as the credential helper; resolved via PATH so it works on any OS.
+[credential "https://github.com"]
+	helper =
+	helper = !gh auth git-credential
+[credential "https://gist.github.com"]
+	helper =
+	helper = !gh auth git-credential
+
+# Per-machine and per-directory overrides (untracked; silently skipped if absent).
+[include]
+	path = ~/.gitconfig.local
+[includeIf "gitdir:~/projects/work/"]
+	path = ~/projects/work/.gitconfig.local
+[includeIf "gitdir:~/projects/personal/"]
+	path = ~/projects/personal/.gitconfig.local

@@ -5,7 +5,6 @@
 # runs once per login shell.
 
 export DOTFILES="$HOME/.dotfiles"
-export SD_ROOT="$DOTFILES/scripts"
 
 # XDG
 export XDG_CONFIG_HOME="$HOME/.config"
@@ -31,6 +30,9 @@ typeset -U path fpath
 
 source "$ZDOTDIR/path.zsh"
 
-[[ $OSTYPE == linux* ]] && export SSH_AUTH_SOCK="$XDG_RUNTIME_DIR/ssh-agent.socket"
+# Linux desktop: use the systemd user ssh-agent, but never clobber a forwarded
+# agent (ssh -A) and only if the socket is actually there.
+[[ $OSTYPE == linux* && -z $SSH_AUTH_SOCK && -S $XDG_RUNTIME_DIR/ssh-agent.socket ]] &&
+  export SSH_AUTH_SOCK="$XDG_RUNTIME_DIR/ssh-agent.socket"
 
 return 0

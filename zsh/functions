@@ -1,4 +1,4 @@
-#!/usr/bin/env bash
+#!/usr/bin/env zsh
 
 mkcd() {
   mkdir -p "$1"
@@ -40,13 +40,4 @@ sfo() {
   else
     sf org open -o $1;
   fi
-}
-
-# installs packages into one org based on another
-# usage 'package [source org alias] [target org alias]'
-dxcopypkg() {
-  for OUTPUT in $(sfdx force:package:installed:list -u $1 --json | jq '.result [] .SubscriberPackageVersionId' -r)
-  do
-    sfdx force:package:install -u $2 -w 500 -p $OUTPUT -a package -r
-  done
 }

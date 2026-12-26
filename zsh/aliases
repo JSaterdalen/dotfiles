@@ -1,13 +1,4 @@
-#!/usr/bin/env bash
-
-case "$OSTYPE" in
-darwin*)
-	;;
-linux*) ;;
-*)
-	# ...
-	;;
-esac
+#!/usr/bin/env zsh
 
 # setting common options
 alias ..="cd .."
@@ -30,7 +21,8 @@ alias rm='rm -iv'
 # | ls |
 # +----+
 
-alias ls='gls'
+# GNU ls everywhere: native on Linux, coreutils' gls on macOS.
+(( $+commands[gls] )) && alias ls='gls'
 alias ll='ls -alF --color=auto --human-readable --group-directories-first'
 alias la='ls -A --color=auto --human-readable --group-directories-first'
 alias l='ls -CF --color=auto --human-readable --group-directories-first'
@@ -47,20 +39,21 @@ alias myip="curl http://ipecho.net/plain; echo"
 
 # ssh aliases
 alias gwen="ssh josh@10.17.50.6"
-alias gwenmnt="sshfs josh@10.17.50.6:/ ./mnt/gwen"
 
-# caddy
-alias caddyformat="docker exec -w /config caddy caddy fmt -overwrite"
-alias caddyreload="docker exec -w /config caddy caddy reload"
+# +---------------------+
+# | docker host (linux) |
+# +---------------------+
+# Only on machines that actually have the compose stack checked out.
 
-# +--------+
-# | docker |
-# +--------+
+if [[ -f $HOME/docker/compose.yml ]]; then
+  alias dcup="docker compose -f $HOME/docker/compose.yml up -d"      # all containers unless one is named
+  alias dcdown="docker compose -f $HOME/docker/compose.yml stop"
+  alias dcpull="docker compose -f $HOME/docker/compose.yml pull"
+  alias dcr="docker compose -f $HOME/docker/compose.yml restart"
+  alias dclogs="docker compose -f $HOME/docker/compose.yml logs -tf --tail=50"
+  alias dcps="docker compose -f $HOME/docker/compose.yml ps"
+  alias dclean='docker image prune -a --filter "until=24h"'
 
-alias dcup='docker compose -f /home/josh/docker/compose.yml up -d'  #brings up all containers if one is not defined after dcup
-alias dcdown='docker compose -f /home/josh/docker/compose.yml stop' #brings down all containers if one is not defined after dcdown
-alias dcpull='docker compose -f /home/josh/docker/compose.yml pull' #pulls all new images unless one is specified
-alias dcr='docker compose -f /home/josh/docker/compose.yml restart'
-alias dclogs='docker compose -f /home/josh/docker/compose.yml logs -tf --tail="50" '
-alias dcps='docker compose -f /home/josh/docker/compose.yml ps'
-alias dclean='docker image prune -a --filter "until=24h"'
+  alias caddyformat="docker exec -w /config caddy caddy fmt -overwrite"
+  alias caddyreload="docker exec -w /config caddy caddy reload"
+fi

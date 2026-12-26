@@ -19,7 +19,6 @@ fi
 # call once _comp_setup is set.
 
 fpath=("$ZSH_DATA_DIR/plugins/zsh-users/zsh-completions/src" $fpath)
-fpath=("$DOTFILES/sd" $fpath)
 [[ -n $HOMEBREW_PREFIX ]] && fpath=("$HOMEBREW_PREFIX/share/zsh/site-functions" $fpath)
 
 # sf CLI: add its completion directory straight to fpath instead of sourcing
@@ -53,10 +52,18 @@ setopt PUSHD_SILENT         # Do not print the directory stack after pushd or po
 [[ -s "$BUN_INSTALL/_bun" ]] && source "$BUN_INSTALL/_bun"
 
 # mise: interactive (hook-based) activation; shims are on PATH from .zshenv
-eval "$(mise activate zsh)"
-[[ -s "$XDG_DATA_HOME/zsh/site-functions/_mise" ]] && source "$XDG_DATA_HOME/zsh/site-functions/_mise"
+(( $+commands[mise] )) && eval "$(mise activate zsh)"
 
-[[ -f ~/.fzf.zsh ]] && source ~/.fzf.zsh
+# fzf key bindings + completion, sourced straight from the package (no fork):
+# Homebrew, Arch/Fedora, then Debian/Ubuntu locations.
+for fzf_dir in "$HOMEBREW_PREFIX/opt/fzf/shell" /usr/share/fzf /usr/share/doc/fzf/examples; do
+  if [[ -r $fzf_dir/key-bindings.zsh ]]; then
+    source "$fzf_dir/key-bindings.zsh"
+    [[ -r $fzf_dir/completion.zsh ]] && source "$fzf_dir/completion.zsh"
+    break
+  fi
+done
+unset fzf_dir
 
 # To customize prompt, run `p10k configure` or edit $ZDOTDIR/p10k.zsh.
 [[ ! -f $ZDOTDIR/p10k.zsh ]] || source $ZDOTDIR/p10k.zsh

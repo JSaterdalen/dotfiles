@@ -7,9 +7,4 @@
 # system paths first. Re-assert our ordering on top of it.
 source "$ZDOTDIR/path.zsh"
 
-# Handy in prompts and ad-hoc scripts. Forks `scutil`, hence login-only.
-if [[ $OSTYPE == darwin* ]]; then
-  HOST_NAME=$(scutil --get HostName 2>/dev/null) && export HOST_NAME
-fi
-
 return 0
