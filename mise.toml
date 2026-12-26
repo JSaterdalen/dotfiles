@@ -1,10 +1,24 @@
-# mise: single declarative config for this machine.
+# mise: single declarative config for every machine -- Macs and Linux servers.
 # Provision with:  cd ~/.dotfiles && mise bootstrap
+# macOS gets its packages from Homebrew (the bootstrap task); Linux gets a small
+# set from the system package manager plus the CLI tools below.
 # This file is symlinked to ~/.config/mise/config.toml so [tools] apply globally.
 
 [tools]
-java = "zulu-21"
-node = "latest"
+# Dev runtimes: Macs only, servers don't need them.
+java = { version = "zulu-21", os = ["macos"] }
+node = { version = "latest", os = ["macos"] }
+
+# The everyday CLI. Homebrew provides these on macOS (see Brewfile); on Linux
+# mise installs the same tools so the shell feels identical.
+helix   = { version = "latest", os = ["linux"] }
+lazygit = { version = "latest", os = ["linux"] }
+eza     = { version = "latest", os = ["linux"] }
+fzf     = { version = "latest", os = ["linux"] }
+ripgrep = { version = "latest", os = ["linux"] }
+fd      = { version = "latest", os = ["linux"] }
+jq      = { version = "latest", os = ["linux"] }
+gh      = { version = "latest", os = ["linux"] }
 
 [settings]
 idiomatic_version_file_enable_tools = ["python"]
@@ -27,9 +41,22 @@ idiomatic_version_file_enable_tools = ["python"]
 "~/.config/zsh/plugins"      = { source = "~/.dotfiles/zsh/plugins", mode = "symlink" }
 "~/.config/zsh/p10k.zsh"     = { source = "~/.dotfiles/zsh/p10k.zsh", mode = "symlink" }
 "~/.config/helix"            = { source = "~/.dotfiles/helix", mode = "symlink" }
-"~/.config/karabiner"        = { source = "~/.dotfiles/karabiner", mode = "symlink" }
-"~/.config/ghostty"          = { source = "~/.dotfiles/ghostty", mode = "symlink" }
 "~/.config/mise/config.toml" = { source = "~/.dotfiles/mise.toml", mode = "symlink" }
+# Desktop apps: Macs only. A machine matching no variant skips the entry.
+"~/.config/karabiner"        = { source = "~/.dotfiles/karabiner", mode = "symlink", variants = [{ os = "macos" }] }
+"~/.config/ghostty"          = { source = "~/.dotfiles/ghostty", mode = "symlink", variants = [{ os = "macos" }] }
+
+# --- Linux: system packages + login shell -----------------------------------
+# Unprefixed names let mise pick the host's package manager (apt, dnf, pacman).
+[bootstrap.packages]
+zsh  = { os = "linux" }
+git  = { os = "linux" }
+curl = { os = "linux" }
+
+# Bare name: resolved from PATH after packages install (Homebrew zsh on macOS,
+# the distro's on Linux).
+[bootstrap.user]
+login_shell = "zsh"
 
 # --- macOS defaults (replaces the old install script's `defaults write`) ----
 [bootstrap.settings.macos.defaults]
@@ -60,9 +87,17 @@ done
 defaults write -g NSAppleMenuAllowedItems -array "${args[@]}"
 """
 
-# --- packages: Homebrew still owns packages (it owns the installed casks);
-#     mise bootstrap runs `brew bundle` for us as the final step. ------------
+# --- packages: Homebrew owns packages on macOS. `mise bootstrap` installs the
+#     core Brewfile as its final step; no-op where brew is absent (Linux). -----
 [tasks.bootstrap]
-description = "Install Homebrew packages from the Brewfile (skipped where brew is absent)"
+description = "Install core Homebrew packages (skipped where brew is absent)"
 depends = ["macos-defaults"]
 run = "command -v brew >/dev/null || exit 0; brew bundle --file $HOME/.dotfiles/Brewfile"
+
+[tasks.personal]
+description = "Install personal-machine extras from Brewfile.personal"
+run = "brew bundle --file $HOME/.dotfiles/Brewfile.personal"
+
+[tasks.brew-drift]
+description = "List Homebrew packages installed but in neither Brewfile"
+run = "cat $HOME/.dotfiles/Brewfile $HOME/.dotfiles/Brewfile.personal | brew bundle cleanup --file=- || true"

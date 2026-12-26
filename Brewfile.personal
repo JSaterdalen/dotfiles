@@ -1,0 +1,102 @@
+# Personal-machine extras: media tools, hardware drivers, crypto, games, and
+# the build libraries they pulled in. Install with `mise run personal`.
+
+tap "jesseduffield/lazydocker"
+tap "osx-cross/arm"
+tap "osx-cross/avr"
+tap "qmk/qmk"
+
+brew "autoconf"
+brew "automake"
+brew "libpng"
+brew "glib"
+brew "cairo"
+brew "cmake"
+brew "giflib"
+brew "libtiff"
+brew "opus"
+brew "x264"
+brew "ffmpeg"
+brew "harfbuzz"
+brew "libass"
+brew "openssl@3", link: true
+brew "pango"
+brew "tesseract"
+brew "ffmpeg@4"
+brew "gifski"
+brew "handbrake"
+brew "libtool"
+brew "imagemagick"
+brew "jpeg"
+brew "jpeg-xl"
+brew "krb5"
+brew "librsvg"
+brew "libyaml"
+brew "protobuf"
+brew "pillow"
+brew "pkgconf"
+brew "rclone"
+brew "tcl-tk"
+brew "unixodbc"
+brew "yt-dlp"
+brew "zlib"
+
+cask "anomaly-hex"
+cask "arq"
+cask "caldigit-thunderbolt-charging"
+cask "cryptomator"
+cask "discord"
+cask "electron-cash"
+cask "etcher"
+cask "exodus"
+cask "focusrite-control"
+cask "focusrite-thunderbolt"
+cask "font-fira-code"
+cask "font-fira-code-nerd-font"
+cask "font-hack-nerd-font"
+cask "font-inconsolata"
+cask "geotag"
+cask "geotag-photos-pro"
+cask "godot"
+cask "grok-build-app"
+cask "handy"
+cask "iina"
+cask "imageoptim"
+cask "kap"
+cask "keepassxc"
+cask "ledger-wallet"
+cask "lunar"
+cask "macfuse"
+cask "musicbrainz-picard"
+cask "numi"
+cask "obs"
+cask "omnidisksweeper"
+cask "plexamp"
+cask "signal"
+cask "spotify"
+cask "steam"
+cask "transmit"
+cask "yacreader"
+cask "yubico-authenticator"
+
+mas "Aiko", id: 1672085276
+mas "Amphetamine", id: 937984704
+mas "Bear", id: 1091189122
+mas "Compressor", id: 424390742
+mas "Darkroom", id: 953286746
+mas "Drafts", id: 1435957248
+mas "Final Cut Pro", id: 1631624924
+mas "Gifski", id: 1351639930
+mas "Hand Mirror", id: 1502839586
+mas "iMovie", id: 408981434
+mas "Kagi for Safari", id: 1622835804
+mas "Mela", id: 1568924476
+mas "MySudo", id: 1237892621
+mas "Numbers", id: 361304891
+mas "Pages", id: 361309726
+mas "Photomator", id: 1444636541
+mas "Play", id: 1596506190
+mas "Screens 5", id: 1663047912
+mas "TestFlight", id: 899247664
+mas "Things", id: 904280696
+mas "Unsqueeze", id: 6475134617

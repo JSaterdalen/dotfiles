@@ -1,40 +1,60 @@
 # dotfiles
 
-My macOS dotfiles, managed with [mise][mise] — one declarative `mise.toml` handles
-symlinks, tools, macOS defaults, and Homebrew packages. Shell is [zsh][zsh] with
+My dotfiles for macOS and Linux servers, managed with [mise][mise] — one declarative `mise.toml` handles
+symlinks, tools, packages, and macOS defaults. Shell is [zsh][zsh] with
 [Powerlevel10k][p10k]; editor is [Helix][helix]; terminal is [Ghostty][ghostty]
 (iTerm kept as a backup).
 
 ## Setup
 
-```sh
-git clone https://github.com/JSaterdalen/dotfiles.git ~/.dotfiles
-cd ~/.dotfiles
-mise trust
-mise bootstrap
-```
-
-`mise bootstrap` symlinks the dotfiles (`[dotfiles]`), writes the iTerm macOS
-defaults (`[bootstrap.settings.macos.defaults]`), installs the tool versions (`[tools]`),
-and runs the `bootstrap` task, which first runs `macos-defaults` (root-owned
-`sudo defaults`, prompts once) and then `brew bundle`s the Brewfile.
-
-One Brewfile covers every machine. Regenerate it from what's actually installed
-with:
+One repo, every machine. On a fresh Mac or Linux server:
 
 ```sh
-brew bundle dump --file ~/.dotfiles/Brewfile --no-vscode --force
+curl -fsSL https://mise.run | sh
+~/.local/bin/mise bootstrap --from https://github.com/JSaterdalen/dotfiles.git --from-dir ~/.dotfiles
 ```
+
+Or, with mise already installed: clone to `~/.dotfiles`, `mise trust`, `mise bootstrap`.
+
+`mise bootstrap` does, in order:
+
+| Step | macOS | Linux |
+| ---- | ----- | ----- |
+| `[bootstrap.packages]` | – | `zsh`, `git`, `curl` from the system package manager |
+| `[dotfiles]` | all symlinks | all except Karabiner and Ghostty |
+| `[bootstrap.settings.macos.defaults]` | iTerm prefs folder | skipped |
+| `[bootstrap.user]` | login shell → zsh | login shell → zsh |
+| `[tools]` | `java`, `node` | `helix`, `lazygit`, `eza`, `fzf`, `ripgrep`, `fd`, `jq`, `gh` |
+| `bootstrap` task | `macos-defaults` (sudo, prompts once), then `brew bundle` | no-op |
+
+zsh plugins clone themselves on first shell start.
+
+### Homebrew
+
+`Brewfile` is the core set every Mac gets. `Brewfile.personal` holds the
+extras (media tools, drivers, games, most App Store apps) and is opt-in:
+
+```sh
+mise run personal     # install Brewfile.personal
+mise run brew-drift   # what's installed but in neither file
+```
+
+After installing something new, add it to whichever file fits.
+
+### Per-machine overrides
+
+Untracked, picked up if present: `~/.gitconfig.local`, and
+`~/projects/{work,personal}/.gitconfig.local` for per-directory git identity.
 
 ## Layout
 
 | Path                | What                                             |
 | ------------------- | ------------------------------------------------ |
 | `mise.toml`         | tools, settings, dotfile symlinks, macOS defaults, brew task |
-| `Brewfile`          | Homebrew taps, formulae, casks, and Mac App Store apps |
+| `Brewfile` `Brewfile.personal` | Homebrew: core set, and personal-machine extras |
 | `zsh/`              | `zshenv` / `zprofile` / `zshrc` / `path.zsh`, aliases, functions, plugins, p10k |
 | `git/` `helix/` `karabiner/` `ghostty/` `iTerm/` | app configs        |
-| `raycast-scripts/`  | Raycast script commands                          |
+| `raycast-scripts/`  | Raycast script command (clipboard → keystrokes)  |
 
 Everyday changes are made directly in `~/.dotfiles` (the symlinks point here);
 re-run `mise bootstrap dotfiles apply` if you add a new dotfile entry.
